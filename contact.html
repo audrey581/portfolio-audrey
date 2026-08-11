@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Alex Rivera | Senior Frontend Developer</title>
+    <meta name="description"
+        content="Get in touch with Alex Rivera for frontend development, accessibility audits, and design system consultations.">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header role="banner" class="site-header">
+        <div class="header-container">
+            <a href="index.html" class="logo" aria-label="Alex Rivera - Home">
+                <span aria-hidden="true">&lt;AR /&gt;</span>
+            </a>
+            <nav role="navigation" aria-label="Primary">
+                <ul class="nav-list">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="about.html">About</a></li>
+                    <li><a href="projects.html">Projects</a></li>
+                    <li><a href="contact.html" aria-current="page">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main-content" role="main" tabIndex="-1">
+        <section class="contact-section" aria-labelledby="contact-heading">
+            <h1 id="contact-heading">Get in Touch</h1>
+            <p>Have a project in mind or need an accessibility review? Fill out the form below.</p>
+
+            <!-- Status Notification Region for Screen Readers -->
+            <div id="form-status" class="status-message" aria-live="polite" aria-atomic="true"></div>
+
+            <form id="contact-form" action="/submit-contact" method="POST" novalidate>
+
+                <!-- Contact Information Fieldset -->
+                <fieldset>
+                    <legend>Your Details</legend>
+
+                    <div class="form-group">
+                        <label for="full-name">Full Name <span class="required" aria-hidden="true">*</span></label>
+                        <input type="text" id="full-name" name="name" required autocomplete="name" aria-required="true"
+                            aria-describedby="name-error">
+                        <span id="name-error" class="error-text" aria-live="polite"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email-address">Email Address <span class="required"
+                                aria-hidden="true">*</span></label>
+                        <input type="email" id="email-address" name="email" required autocomplete="email"
+                            aria-required="true" aria-describedby="email-error email-hint">
+                        <span id="email-hint" class="hint-text">We will never share your email address.</span>
+                        <span id="email-error" class="error-text" aria-live="polite"></span>
+                    </div>
+                </fieldset>
+
+                <!-- Project Details Fieldset -->
+                <fieldset>
+                    <legend>Project Scope</legend>
+
+                    <div class="form-group">
+                        <label for="service-type">Inquiry Type</label>
+                        <select id="service-type" name="service">
+                            <option value="general">General Inquiry</option>
+                            <option value="development">Frontend Development</option>
+                            <option value="audit">Accessibility Audit (WCAG)</option>
+                            <option value="speaking">Speaking / Workshops</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="message">Message <span class="required" aria-hidden="true">*</span></label>
+                        <textarea id="message" name="message" rows="5" required aria-required="true"
+                            aria-describedby="message-error"></textarea>
+                        <span id="message-error" class="error-text" aria-live="polite"></span>
+                    </div>
+                </fieldset>
+
+                <button type="submit" class="btn btn-primary">Send Message</button>
+            </form>
+        </section>
+    </main>
+
+    <footer role="contentinfo" class="site-footer">
+        <div class="footer-container">
+            <p>&copy; 2026 Alex Rivera. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Basic Accessible Form Validation Script -->
+    <script>
+        document.getElementById('contact-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            let isValid = true;
+
+            const nameInput = document.getElementById('full-name');
+            const nameError = document.getElementById('name-error');
+            if (!nameInput.value.trim()) {
+                nameInput.setAttribute('aria-invalid', 'true');
+                nameError.textContent = 'Please enter your full name.';
+                isValid = false;
+            } else {
+                nameInput.removeAttribute('aria-invalid');
+                nameError.textContent = '';
+            }
+
+            const emailInput = document.getElementById('email-address');
+            const emailError = document.getElementById('email-error');
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(emailInput.value)) {
+                emailInput.setAttribute('aria-invalid', 'true');
+                emailError.textContent = 'Please enter a valid email address.';
+                isValid = false;
+            } else {
+                emailInput.removeAttribute('aria-invalid');
+                emailError.textContent = '';
+            }
+
+            const status = document.getElementById('form-status');
+            if (isValid) {
+                status.textContent = 'Thank you! Your message has been sent successfully.';
+                status.className = 'status-message success';
+                this.reset();
+            } else {
+                status.textContent = 'There were errors with your submission. Please correct them above.';
+                status.className = 'status-message error';
+            }
+        });
+    </script>
+</body>
+
+</html>
