@@ -1,253 +1,320 @@
+const cityInput = document.getElementById("cityInput");
+const searchBtn = document.getElementById("searchBtn");
 
+const weatherCard = document.getElementById("weatherCard");
+const errorMessage = document.getElementById("errorMessage");
 
-let todos = JSON.parse(localStorage.getItem("todos")) || [];
+const cityName = document.getElementById("cityName");
+const countryName = document.getElementById("countryName");
 
-let currentFilter = "all";
+const temperature = document.getElementById("temperature");
+const humidity = document.getElementById("humidity");
+const windSpeed = document.getElementById("windSpeed");
+const feelsLike = document.getElementById("feelsLike");
 
+const weatherDescription =
+    document.getElementById("weatherDescription");
 
+const weatherIcon =
+    document.getElementById("weatherIcon");
 
+const updatedTime =
+    document.getElementById("updatedTime");
 
-const todoForm = document.getElementById("todoForm");
-const todoInput = document.getElementById("todoInput");
-const todoList = document.getElementById("todoList");
-const taskCount = document.getElementById("taskCount");
-const clearCompleted = document.getElementById("clearCompleted");
-const filters = document.querySelector(".filters");
 
+// Search button
+searchBtn.addEventListener("click", () => {
+    const city = cityInput.value.trim();
 
-
-
-function saveTodos() {
-    localStorage.setItem("todos", JSON.stringify(todos));
-}
-
-
-
-
-function addTodo(text) {
-
-    const todo = {
-        id: Date.now(),
-        text: text,
-        completed: false
-    };
-
-    todos.push(todo);
-
-    saveTodos();
-    renderTodos();
-}
-
-
-
-
-
-function renderTodos() {
-
-    todoList.innerHTML = "";
-
-    let filteredTodos = todos;
-
-    if (currentFilter === "active") {
-        filteredTodos = todos.filter(todo => !todo.completed);
-    }
-
-    if (currentFilter === "completed") {
-        filteredTodos = todos.filter(todo => todo.completed);
-    }
-
-    filteredTodos.forEach(todo => {
-
-        const li = document.createElement("li");
-        li.className = "todo-item";
-
-        if (todo.completed) {
-            li.classList.add("completed");
-        }
-
-        li.dataset.id = todo.id;
-
-        const checkbox = document.createElement("input");
-        checkbox.type = "checkbox";
-        checkbox.className = "toggle";
-        checkbox.checked = todo.completed;
-
-        const span = document.createElement("span");
-        span.textContent = todo.text;
-
-        const editButton = document.createElement("button");
-        editButton.textContent = "Edit";
-        editButton.className = "edit-btn";
-        editButton.dataset.action = "edit";
-
-        const deleteButton = document.createElement("button");
-        deleteButton.textContent = "Delete";
-        deleteButton.className = "delete-btn";
-        deleteButton.dataset.action = "delete";
-
-        li.appendChild(checkbox);
-        li.appendChild(span);
-        li.appendChild(editButton);
-        li.appendChild(deleteButton);
-
-        todoList.appendChild(li);
-    });
-
-    updateTaskCount();
-}
-
-
-
-function updateTodo(id, newText) {
-
-    const todo = todos.find(todo => todo.id === id);
-
-    if (todo) {
-        todo.text = newText;
-
-        saveTodos();
-        renderTodos();
-    }
-}
-
-
-
-function toggleTodo(id) {
-
-    const todo = todos.find(todo => todo.id === id);
-
-    if (todo) {
-        todo.completed = !todo.completed;
-
-        saveTodos();
-        renderTodos();
-    }
-}
-
-
-
-
-function deleteTodo(id) {
-
-    todos = todos.filter(todo => todo.id !== id);
-
-    saveTodos();
-    renderTodos();
-}
-
-
-
-function updateTaskCount() {
-
-    const activeTasks = todos.filter(todo => !todo.completed).length;
-
-    taskCount.textContent =
-        `${activeTasks} ${activeTasks === 1 ? "task" : "tasks"} remaining`;
-}
-
-
-
-// Add Task Event
-// ===============================
-
-todoForm.addEventListener("submit", function (event) {
-
-    event.preventDefault();
-
-    const text = todoInput.value.trim();
-
-    if (text === "") {
+    if (city === "") {
+        showError("Please enter a city name.");
         return;
     }
 
-    addTodo(text);
-
-    todoInput.value = "";
-    todoInput.focus();
+    getWeather(city);
 });
 
 
+// Press Enter
+cityInput.addEventListener("keypress", (event) => {
 
-todoList.addEventListener("click", function (event) {
+    if (event.key === "Enter") {
 
-    const item = event.target.closest(".todo-item");
+        const city = cityInput.value.trim();
 
-    if (!item) {
-        return;
-    }
-
-    const id = Number(item.dataset.id);
-
-    // Delete
-    if (event.target.dataset.action === "delete") {
-        deleteTodo(id);
-    }
-
-    // Edit
-    if (event.target.dataset.action === "edit") {
-
-        const todo = todos.find(todo => todo.id === id);
-
-        if (!todo) {
+        if (city === "") {
+            showError("Please enter a city name.");
             return;
         }
 
-        const newText = prompt("Edit your task:", todo.text);
+        getWeather(city);
+    }
+});
 
-        if (newText !== null && newText.trim() !== "") {
-            updateTodo(id, newText.trim());
+
+// Main weather function
+async function getWeather(city) {
+
+    try {
+
+        clearError();
+
+        searchBtn.textContent = "Loading...";
+        searchBtn.disabled = true;
+
+        /*
+         * STEP 1:
+         * Get geographical coordinates
+         * from the city name.
+         */
+
+        const geoURL =
+            `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`;
+
+        const geoResponse = await fetch(geoURL);
+
+        if (!geoResponse.ok) {
+            throw new Error(
+                "Unable to connect to the geocoding service."
+            );
         }
+
+        const geoData = await geoResponse.json();
+
+        if (!geoData.results ||
+            geoData.results.length === 0) {
+
+            throw new Error(
+                "City not found. Please check the city name."
+            );
+        }
+
+        /*
+         * Nested JSON data
+         */
+
+        const location = geoData.results[0];
+
+        const latitude = location.latitude;
+        const longitude = location.longitude;
+
+        /*
+         * STEP 2:
+         * Get weather information
+         */
+
+        const weatherURL =
+            `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=auto`;
+
+        const weatherResponse =
+            await fetch(weatherURL);
+
+        if (!weatherResponse.ok) {
+            throw new Error(
+                "Unable to retrieve weather data."
+            );
+        }
+
+        const weatherData =
+            await weatherResponse.json();
+
+        /*
+         * STEP 3:
+         * Extract nested JSON data
+         */
+
+        const current = weatherData.current;
+
+        /*
+         * STEP 4:
+         * Display data
+         */
+
+        cityName.textContent = location.name;
+
+        countryName.textContent =
+            `${location.country}`;
+
+        temperature.textContent =
+            Math.round(current.temperature_2m);
+
+        humidity.textContent =
+            current.relative_humidity_2m;
+
+        windSpeed.textContent =
+            current.wind_speed_10m;
+
+        feelsLike.textContent =
+            Math.round(current.apparent_temperature);
+
+        const weatherInfo =
+            getWeatherDescription(current.weather_code);
+
+        weatherDescription.textContent =
+            weatherInfo.description;
+
+        weatherIcon.textContent =
+            weatherInfo.icon;
+
+        updatedTime.textContent =
+            new Date().toLocaleTimeString();
+
+        weatherCard.classList.remove("hidden");
+
     }
-});
 
+    catch (error) {
 
+        console.error(error);
 
+        weatherCard.classList.add("hidden");
 
-todoList.addEventListener("change", function (event) {
+        showError(error.message);
 
-    if (!event.target.classList.contains("toggle")) {
-        return;
     }
 
-    const item = event.target.closest(".todo-item");
+    finally {
 
-    const id = Number(item.dataset.id);
+        searchBtn.textContent = "Search";
 
-    toggleTodo(id);
-});
+        searchBtn.disabled = false;
 
-
-
-
-filters.addEventListener("click", function (event) {
-
-    if (!event.target.classList.contains("filter")) {
-        return;
     }
-
-    currentFilter = event.target.dataset.filter;
-
-    document.querySelectorAll(".filter").forEach(button => {
-        button.classList.remove("active");
-    });
-
-    event.target.classList.add("active");
-
-    renderTodos();
-});
+}
 
 
+// Weather code interpretation
+function getWeatherDescription(code) {
+
+    const weatherCodes = {
+
+        0: {
+            description: "Clear sky",
+            icon: "☀️"
+        },
+
+        1: {
+            description: "Mainly clear",
+            icon: "🌤️"
+        },
+
+        2: {
+            description: "Partly cloudy",
+            icon: "⛅"
+        },
+
+        3: {
+            description: "Overcast",
+            icon: "☁️"
+        },
+
+        45: {
+            description: "Fog",
+            icon: "🌫️"
+        },
+
+        48: {
+            description: "Depositing rime fog",
+            icon: "🌫️"
+        },
+
+        51: {
+            description: "Light drizzle",
+            icon: "🌦️"
+        },
+
+        53: {
+            description: "Moderate drizzle",
+            icon: "🌦️"
+        },
+
+        55: {
+            description: "Dense drizzle",
+            icon: "🌧️"
+        },
+
+        61: {
+            description: "Slight rain",
+            icon: "🌧️"
+        },
+
+        63: {
+            description: "Moderate rain",
+            icon: "🌧️"
+        },
+
+        65: {
+            description: "Heavy rain",
+            icon: "🌧️"
+        },
+
+        71: {
+            description: "Slight snow",
+            icon: "❄️"
+        },
+
+        73: {
+            description: "Moderate snow",
+            icon: "❄️"
+        },
+
+        75: {
+            description: "Heavy snow",
+            icon: "❄️"
+        },
+
+        80: {
+            description: "Slight rain showers",
+            icon: "🌦️"
+        },
+
+        81: {
+            description: "Moderate rain showers",
+            icon: "🌧️"
+        },
+
+        82: {
+            description: "Violent rain showers",
+            icon: "⛈️"
+        },
+
+        95: {
+            description: "Thunderstorm",
+            icon: "⛈️"
+        },
+
+        96: {
+            description: "Thunderstorm with hail",
+            icon: "⛈️"
+        },
+
+        99: {
+            description: "Thunderstorm with heavy hail",
+            icon: "⛈️"
+        }
+
+    };
+
+    return weatherCodes[code] || {
+        description: "Unknown weather",
+        icon: "🌍"
+    };
+}
 
 
-clearCompleted.addEventListener("click", function () {
+// Display errors
+function showError(message) {
 
-    todos = todos.filter(todo => !todo.completed);
-
-    saveTodos();
-    renderTodos();
-});
+    errorMessage.textContent = message;
+}
 
 
+// Clear errors
+function clearError() {
+
+    errorMessage.textContent = "";
+}
 
 
-renderTodos();
+// Load default city
+getWeather("Vijayawada");
