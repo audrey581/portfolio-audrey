@@ -1,92 +1,33 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Weather Dashboard</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Twins Delice by PA</title>
+<link rel="stylesheet" href="css/style.css">
 </head>
-
 <body>
-
-    <div class="container">
-
-        <header>
-            <h1>🌤️ Weather Dashboard</h1>
-            <p>Check real-time weather conditions by city</p>
-        </header>
-
-        <section class="search-section">
-            <input
-                type="text"
-                id="cityInput"
-                placeholder="Enter city name..."
-            >
-
-            <button id="searchBtn">
-                Search
-            </button>
-        </section>
-
-        <p id="errorMessage" class="error"></p>
-
-        <section id="weatherCard" class="weather-card hidden">
-
-            <div class="location">
-                <h2 id="cityName">City</h2>
-                <p id="countryName">Country</p>
-            </div>
-
-            <div class="weather-icon" id="weatherIcon">
-                ☀️
-            </div>
-
-            <div class="temperature">
-                <span id="temperature">--</span>°C
-            </div>
-
-            <p id="weatherDescription">
-                Weather condition
-            </p>
-
-            <div class="weather-info">
-
-                <div class="info-box">
-                    <span>💧</span>
-                    <h3>Humidity</h3>
-                    <p>
-                        <span id="humidity">--</span>%
-                    </p>
-                </div>
-
-                <div class="info-box">
-                    <span>💨</span>
-                    <h3>Wind Speed</h3>
-                    <p>
-                        <span id="windSpeed">--</span> km/h
-                    </p>
-                </div>
-
-                <div class="info-box">
-                    <span>🌡️</span>
-                    <h3>Feels Like</h3>
-                    <p>
-                        <span id="feelsLike">--</span>°C
-                    </p>
-                </div>
-
-            </div>
-
-            <p class="updated">
-                Last updated:
-                <span id="updatedTime">--</span>
-            </p>
-
-        </section>
-
-    </div>
-
-    <script src="script.js"></script>
-
+<header id="header"></header>
+<main>
+<section class="hero">
+  <div class="hero-content">
+    <p class="eyebrow">AUTHENTIC CAMEROONIAN CUISINE</p>
+    <h1>A Taste of Cameroon,<br><span>Made with Love.</span></h1>
+    <p>Discover traditional Cameroonian dishes, order online, reserve a table and celebrate special occasions with Twins Delice by PA.</p>
+    <div class="actions"><a class="btn" href="menu.html">Explore Our Menu</a><a class="btn outline" href="reservation.html">Book a Table</a></div>
+  </div>
+  <div class="hero-food">
+    <img src="images/ndole.webp" alt="Authentic Cameroonian Ndolé with shrimp and plantains">
+    <div class="hero-caption"><strong>Featured Dish</strong><span>Ndolé Royal</span></div>
+  </div>
+</section>
+<section class="features">
+  <article><b>🍲</b><h3>Authentic Flavors</h3><p>Traditional recipes inspired by Cameroon.</p></article>
+  <article><b>🚚</b><h3>Easy Delivery</h3><p>Order your favorite dishes from home.</p></article>
+  <article><b>🎉</b><h3>Special Events</h3><p>Birthdays, weddings and family gatherings.</p></article>
+</section>
+</main>
+<footer id="footer"></footer>
+<script src="js/main.js"></script>
 </body>
 </html>
